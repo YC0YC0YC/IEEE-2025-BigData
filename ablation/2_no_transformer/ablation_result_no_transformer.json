@@ -1,0 +1,6 @@
+{
+  "val_f1": 0.5019683323616253,
+  "val_mae": 0.6746540668241647,
+  "val_kappa": 0.4420764647038463,
+  "ablation_mode": "no_transformer"
+}

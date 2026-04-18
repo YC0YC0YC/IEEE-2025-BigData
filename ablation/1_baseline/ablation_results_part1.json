@@ -1,0 +1,14 @@
+[
+  {
+    "ablation_mode": "full_model",
+    "val_f1": 0.4586353544557379,
+    "val_mae": 0.7610529868376645,
+    "val_kappa": 0.4139609089228876
+  },
+  {
+    "ablation_mode": "no_transformer",
+    "val_f1": 0.4211600772937126,
+    "val_mae": 0.8042524468444144,
+    "val_kappa": 0.40422043532458496
+  }
+]

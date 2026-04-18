@@ -1,0 +1,181 @@
+
+### **Presentation Script: Hierarchical Dual-Head Model**
+
+#### **Slide 1: Title Page**
+**(0:45)**
+Hello, everyone. My name is Chang YANG, and I will be the presenter for today's session.
+
+Today, I am honored to present our team's work for the IEEE BigData Cup: **'Hierarchical Dual-Head Model for Suicide Risk Assessment via MentalRoBERTa.'**
+
+
+I would like to proudly introduce our team members: **Ziyi WANG, Wangfeng TAN, Zhiting TAN, Changrui JI, and Zhiming ZHOU**, whose hard work made this project possible.
+
+Our research focus on a critical issue: how to effectively detect suicide risk on social media when data is scarce, and the risk patterns are complex. Let’s dive in."
+
+---
+
+#### **Slide 2: Background & Challenges**
+**(1:30)**
+"First, let’s look at the problem. Social media platforms like Reddit have become modern diaries where people express mental distress. However, building an automated detection system is incredibly difficult for three main reasons.
+
+**First, look at the pie chart on the right.** The data is severely imbalanced. The high-risk cases—specifically **'Attempt'** and **'Behavior'**—are extremely rare compared to general discussions.
+
+**Second**, suicide risk has a **dual nature**. It is **ordinal** but also **categorical**.
+To give you context, our risk levels range from **Indicator (0)** and **Ideation (1)**, escalating to **Behavior (2)**, and finally the most critical **Attempt (3)**.
+Most models fail to capture both the severity ranking and the distinct clinical features of these levels simultaneously.
+
+**Third**, risk evolves over time. A single post is rarely enough; we need to analyze the **temporal sequence** of a user's behavior."
+
+---
+
+#### **Slide 3: Model Overview (The Hook)**
+**(2:00) [Tone: Enthusiastic, confident]**
+"To solve these challenges, we propose a **Hierarchical Dual-Head Architecture**. Please take a look at the diagram.
+
+This system processes user data in a hierarchical flow:
+
+1.  **Bottom-up Encoding:** We start with **MentalRoBERTa** to understand the *semantics* of individual posts, and combine this with **Time Embeddings** to capture behavioral *dynamics*.
+2.  **Contextual Aggregation:** A **Transformer Encoder** then reads the entire history, connecting the dots between past and present posts.
+3.  **Dual-View Prediction:** Finally, we use two distinct 'heads' to make the decision. One head focuses on the **ranking severity** (CORAL), while the other ensures **classification accuracy**.
+
+This structure ensures we don't miss any signals, whether they are hidden in the text, the timing, or the progression of risk.
+
+I will now walk you through each component in detail."
+
+---
+
+#### **Slide 4: Embeddings & Temporal Logic**
+**(1:30) [Tone: Technical, precise]**
+"Let's start from the bottom: **Text Encoding and Time Embedding**.
+
+For text, we use **MentalRoBERTa**, which is pre-trained on mental health data. To make training efficient and prevent overfitting, we **froze the bottom 50% of the layers**. This allows us to keep the general linguistic knowledge while fine-tuning the upper layers for our specific task.
+
+**But text isn't enough.** The *timing* of posts matters. A user posting five times in one hour signals a different urgency than five posts over a year.
+We explicitly calculate the **time interval** ($\Delta t$) between posts. We pass this interval through a learnable network and add it directly to the text embedding. This gives the model a sense of 'urgency'."
+
+---
+
+#### **Slide 5: Sequence Modeling**
+**(1:30)**
+"Moving up to the sequence level. We use a **3-layer Transformer Encoder**.
+
+Unlike RNNs or LSTMs, the Transformer allows the model to look at all 5 posts simultaneously using **Self-Attention**. It can understand the context: for example, how a depressive post from two days ago relates to a goodbye message today.
+
+After the Transformer, we use **Attention Pooling**. Instead of just averaging the vectors, this mechanism learns *weights*. It automatically learns to pay more attention to the specific posts that contain high-risk signals, ignoring irrelevant daily chatter."
+
+---
+
+#### **Slide 6: Dual-Head Mechanism (Key Innovation)**
+**(2:00) [Tone: Slow down, emphasize this part]**
+"Now, let's talk about our key innovation: the **Dual-Head Mechanism**.
+
+As I mentioned, suicide risk is unique.
+*   On the left, we have the **CORAL Head**. 'CORAL' stands for *Consistent Rank Logits*. It treats risk as an **ordinal ranking** (0 < 1 < 2 < 3). It learns binary thresholds to determine: 'Is the risk greater than Level 1? Is it greater than Level 2?' This preserves the severity structure.
+*   On the right, we have the **Classification Head**. This is a standard classifier that treats each level as a distinct category.
+
+**Why do we need both?** Because they are complementary. CORAL ensures the model understands *severity*, while Classification captures distinct *features*.
+At inference time, we simply average their outputs for a robust final prediction."
+
+---
+
+#### **Slide 7: Loss Function**
+**(1:30)**
+"To effectively train this architecture, we designed a **Hybrid Loss Function**, which you can see on the screen. It combines three key components:
+
+First, we use **CORAL Loss**, weighted at 0.5, to strictly enforce the risk ranking order.
+Second, we use standard **Cross-Entropy** for general classification accuracy, applying Label Smoothing to prevent overfitting.
+And finally, we include **Focal Loss**, weighted at 0.2. This is critical because it forces the model to pay more attention to the hard-to-classify samples, directly addressing our data imbalance.
+
+By optimizing these three objectives together, we ensure the model balances ranking, accuracy, and sensitivity to minority classes."
+
+---
+
+#### **Slide 8: Data Augmentation Strategy**
+**(1:00) [Tone: Shift to storytelling]**
+"That covers the model. Now, let's talk about **Data**.
+Even the best model fails if the data is biased. Our original dataset was heavily skewed towards 'No Risk'.
+
+To fix this, we implemented a **Dual-Pronged Augmentation Strategy**:
+First, we used an **In-Sample** approach, enhancing our existing data using Large Language Models.
+And second, we adopted an **External** approach, collecting entirely new data from the web."
+
+---
+
+#### **Slide 9: In-Sample Augmentation**
+**(1:30)**
+"First, for the internal data. We focused strictly on the minority classes, like 'Attempt'.
+We used LLMs (like GPT-4) to generate variants of these posts, employing techniques like **Paraphrasing** and **Simulated Back-Translation**.
+
+However, we set **strict rules** to ensure quality:
+The new text must stay in the **first person ('I')**, it must **preserve the exact risk level**, and absolutely **no new facts** could be added.
+
+This enriched the semantic diversity of our high-risk samples without introducing noise."
+
+---
+
+#### **Slide 10: External Augmentation**
+**(1:30)**
+"Second, we went external. We ethically collected real posts from the **r/SuicideWatch** subreddit to capture real-world expressions of distress.
+However, raw data lacks ground truth labels.
+
+To solve this, we implemented a **Multi-LLM Ensemble Voting** system.
+We constructed sequences of 6 posts and asked multiple LLMs to independently label the risk level based on established psychological standards (like ideation vs. behavior).
+
+To ensure reliability, we used a **'Majority Priority'** rule:
+We take the majority vote as the consensus. But crucially, **if there's a tie or disagreement, we prioritize the higher risk level.**
+This embodies a **'Safety First' principle**—in clinical settings, it is far better to be over-cautious than to miss a cry for help.
+
+---
+
+#### **Slide 11: Experimental Results**
+**(1:00)**
+"So, did it work? The results speak for themselves.
+
+**Please look at the table.** Our model achieved a **Macro F1 score of 0.5091**, outperforming strong baselines like BiLSTM and Hierarchical Attention Networks (HAN).
+
+More importantly, look at the impact of data augmentation. The F1 score jumped from **0.35** on the original data to **0.51** on the augmented data. That is a relative improvement of **44%**. This proves that our data strategy was just as important as our model architecture."
+
+---
+
+#### **Slide 12: Ablation Study**
+**(0:45)**
+"We also conducted an ablation study to validate our architecture. Please look at the table on the screen.
+
+The **Green Row** shows our full model, achieving the best performance with an F1 of **0.5193**.
+
+When we removed the **Transformer Encoder** (the Red Row), we saw the largest drop in performance. This confirms that simply looking at posts individually is not enough; modeling the **sequence** and **temporal dependencies** is absolutely critical.
+
+We also tested removing the statistical features (the Yellow Row), which caused a minor drop. This tells us that while text is our main signal, simple behavioral stats still add value."
+
+---
+
+#### **Slide 13: Summary**
+**(0:45)**
+"To summarize, our work provides a comprehensive solution built on four pillars, as shown on the screen:
+
+First, our **Dual-Head Architecture** uniquely combines ranking and classification, ensuring we capture both the severity order and specific risk categories.
+
+Second, we went beyond static text. By integrating **MentalRoBERTa with Time Embeddings**, we successfully modeled the temporal evolution of a user's mental state.
+
+Third, our **Hybrid Loss Function**—combining CORAL, Cross-Entropy, and Focal Loss—allowed us to optimize for accuracy, ranking, and class balance simultaneously.
+
+And finally, our **LLM-powered Data Augmentation** proved to be a game-changer, solving the data scarcity issue and boosting our performance by over 40%.
+
+Together, these contributions offer a robust, clinically-grounded framework for early suicide risk detection."
+
+---
+
+#### **Slide 14: Closing**
+**(0:30)**
+"Ultimately, our work is driven by the goals of **Collaboration** across institutions, technical **Innovation**, and a commitment to **Mental Health**.
+
+We hope this tool can one day support clinicians in identifying those in need, faster and more accurately."
+
+---
+
+#### **Slide 15: Q&A**
+**(0:30)**
+"This brings me to the end of the presentation.
+On the screen, you can see the contact information for our entire team from King's College London, Northeastern University, Anhui University, and Nankai University.
+
+Thank you very much for your time and attention. I am now happy to take any questions you may have."

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# macOS / editors
+.DS_Store
+.vscode/
+.idea/
+.claude/
+
+# 原始数据（含真实 Reddit 用户内容，不得公开分发）
+data/*.csv
+data/*.xlsx
+data/*.pkl
+data/*.json
+
+# 预训练权重（MentalRoBERTa 为 CC-BY-NC-4.0 且 gated，禁止再分发）
+models/mental/
+
+# 训练 / 推理产物（checkpoint 单个 > 100MB，超 GitHub 硬限制）
+outputs/
+*.pt
+*.pth
+*.ckpt
+
+# 本地环境
+.env
+*.local
